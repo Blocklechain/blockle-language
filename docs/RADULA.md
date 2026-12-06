@@ -974,3 +974,94 @@ safe even for unbounded rules: a pure whorl is pure *in the data being scored*,
 so the fit is never contradicted by its own sample. Out of sample it genuinely
 can be, which is precisely where the prior belongs.
 
+---
+
+## 16. Gradients, as a gastropod gets them
+
+A snail follows a chemical gradient without anything resembling a backward
+pass. Two documented mechanisms:
+
+* **Tropotaxis** — two rhinophores sample at two points and the animal turns
+  toward the stronger. A two-point spatial difference.
+* **Klinokinesis** — turn rate modulated by whether concentration is rising or
+  falling as the animal moves. A temporal derivative of one scalar.
+
+Neither differentiates anything. Both *estimate* a gradient by moving and
+sampling, which is the perturbation family — SPSA, evolution strategies, node
+perturbation. SPSA's headline property is the one tropotaxis has: **two
+evaluations estimate the gradient however many parameters there are**, which a
+test asserts at dimensions 1, 10, 100 and 1000.
+
+### Where the gradient is exact and free
+
+One case needs no estimate. For a belief in log-odds scored by the log score,
+the gradient with respect to the log-odds is the prediction error itself:
+
+```text
+d/dz [-log σ(z)]      = σ(z) - 1 = p - y     (y = 1)
+d/dz [-log(1 - σ(z))]  = σ(z)     = p - y     (y = 0)
+```
+
+**The gradient is the surprise.** One subtraction, no chain rule, no backward
+pass — and for a weight on an evidence channel, one multiply: `(p - y)·llrᵢ`.
+So the belief layer learns exactly, and only deeper structure needs sampling.
+
+Note the unit trap, because it is exactly where a silent error lives: that
+result holds in **natural** log-odds. §12's integer layer works in **bits**,
+because a binary machine has `exp2` and `log2` as primitives. Converting a
+gradient between them costs a factor of `ln 2`.
+
+### The three-factor rule
+
+Gastropod learning is a coincidence, not a broadcast error. In *Aplysia* the
+CS–US pairing must fall inside a time window; in *Lymnaea* the cerebral giant
+cell sets the gain of the whole feeding network from outside it. So:
+
+```text
+Δw = tonus × trace × surprise
+```
+
+`trace` is the eligibility — which pathways were recently active and so may be
+changed, decaying geometrically, which is what *gives* conditioning its window.
+A pathway never marked can never be credited, which a test asserts. `tonus` is
+the modulatory gain, and zero tonus gates learning off entirely. This is the
+standard three-factor form: the biologically plausible alternative to
+backpropagation rather than an approximation of it.
+
+It also answers §14's open question. Credit assignment was the problem most
+likely to sink this, and the biology already had the mechanism: an additive
+log-odds sum makes leave-one-out attribution exact, and the trace adds the
+temporal window it was missing.
+
+### It learns — measured
+
+Three evidence channels. One matters, one matters a little, one is pure noise.
+The learner is told none of that (`examples/learn.rs`):
+
+| | loss | learned | truth |
+|---|---|---|---|
+| exact gradient, one pass of 4000 | 0.5946 → **0.4523** | [1.98, 0.65, **0.07**] | [2.0, 0.5, 0.0] |
+| tropotaxis only, 600 steps × 2 samples | 0.5946 → 0.5209 | [1.31, 0.90, 0.70] | " |
+
+The exact route recovers the truth almost exactly, drives the noise channel to
+0.07, and ends calibrated (MCB 0.008) and informative (DSC 0.249) — both
+checked, because a falling loss alone could be either.
+
+The sampled route moves the right way and is **markedly worse** after 1,200
+evaluations. That is the honest price of having no derivative, and it is why
+the exact route is used wherever it exists.
+
+### What this is and is not
+
+It learns **which channels matter**. It does not learn to perceive — the
+channels are given. That is also what a gastropod does: *Aplysia* has about
+20,000 neurons and does not learn to see; it learns which chemoreceptor signals
+predict what, and it learns gains on innate motor patterns rather than the
+patterns themselves.
+
+So the honest ceiling is the animal's. For tens to a few thousand parameters —
+a controller, a channel weighting, a pattern generator's period and gain — this
+is a good trade, because nothing needs a backward pass and the forward path
+runs on integers. For millions of parameters it is hopeless, and nothing here
+should be read otherwise.
+
