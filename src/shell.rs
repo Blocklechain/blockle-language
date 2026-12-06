@@ -201,15 +201,12 @@ impl Shell {
 
     fn whorl_at(&self, forecast: f64) -> &Whorl {
         let f = forecast.clamp(0.0, 1.0);
-        let mut found = &self.whorls[0];
-        for w in &self.whorls {
-            if w.from <= f + 1e-15 {
-                found = w;
-            } else {
-                break;
-            }
-        }
-        found
+        // Binary search, not a scan. Pool-adjacent-violators emits the whorls
+        // in increasing order of forecast, so they are already sorted — and a
+        // shell fitted on twenty thousand observations had 145 of them, which
+        // made a linear scan the entire cost of a lookup. Measured, then fixed.
+        let i = self.whorls.partition_point(|w| w.from <= f + 1e-15);
+        &self.whorls[i.saturating_sub(1)]
     }
 
     /// True when the fit is non-decreasing — the shell property, which the
