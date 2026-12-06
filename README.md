@@ -60,7 +60,51 @@ and keeping the chloroplasts working. The biology supplies the security
 property free: a stolen organelle is not replicated, it degrades and must be
 re-acquired, so a borrowed capability is a lease and never a grant.
 
-## What is implemented
+## The compiler
+
+Source in, Blockle VM bytecode out, with the price attached:
+
+```sh
+$ cargo run --example price --release -- examples/rad/tithe.rad
+examples/rad/tithe.rad
+  bytecode           165 bytes
+  whorl slots        3
+  worst-case mucus   66
+```
+
+That last number is the thing an agent cannot get from arbitrary bytecode: the
+worst-case price of a transaction **before signing it**. It exists because the
+language has no unbounded loop, so the cost is computable rather than
+discoverable by running the program.
+
+### The aperture is exactly one value
+
+The invariant the design rests on, and it was forced by writing the code
+generator rather than planned. An instruction that produces a value without
+consuming one — `sense`, `unfurl` — **displaces** the aperture rather than
+stacking on top of it. So stack depth is permanently one, checked as a single
+boolean, and the entire class of stack-depth error is unrepresentable instead
+of merely discouraged.
+
+The rule a model has to learn is one sentence: *furl anything you will need
+after the next `sense` or `unfurl`.*
+
+### Verified against the real VM, not a model of it
+
+The tests compile RADULA and execute the bytecode on the published
+`blockle-vm` crate — the one the chain runs. For straight-line code the
+predicted cost must equal the gas the VM actually charges **exactly**; with
+branches it must never under-report, since under-reporting is the only unsafe
+direction.
+
+Checked and rejected: operating with no aperture, re-furling a name, reading a
+whorl furled only inside a branch, arms that disagree about the aperture, a
+`coil` body that does not preserve it, `coil whorls=0`, code after a
+terminator, `sense balance` without `tropism chain.read`, and a program whose
+worst case exceeds its declared `mucus max=`. Errors carry line numbers,
+because a model fixing its own output needs to be told where.
+
+## Hashes that speak biology
 
 The `binomen` encoding — a 32-byte hash spoken as gastropod taxonomy, which is
 also the agent namespace, since every specimen is named by its binomen.
@@ -107,9 +151,17 @@ plain text in `wordlists/`.
 
 ## Status
 
-Implemented and tested (10 tests): the codec, the wordlists, the type-level
-safety rule. **The compiler is specified but not written** — parser, type
-checker, lowering, and static mucus accounting are §§4–10 and §11 of the spec.
+**Working, 32 tests:** the parser, the checker, the static cost model and the
+lowering, for the pure-compute subset — `sense height|value|balance`, all
+arithmetic, `rasp`, `weigh`, `furl`, `unfurl`, `chiral`, `coil` (unrolled to 8
+whorls, counted loop above), `emerge`, `retract`, `stop` — plus the `binomen`
+codec and the 2048-entry wordlists.
+
+**Not yet written:** 32-byte values, so `sense caller` and `sense self`; and
+the effect instructions `graze`, `etch`, `exude`, `trail`, `calcify`, `attest`,
+and with them runtime enforcement of the operculum, which is currently parsed
+and checked for presence only. The *Aplysia* layer — `habituate`, `sensitize`,
+`aestivate` — is specified in §7 and needs the storage layer first.
 
 ## License
 

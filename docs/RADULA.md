@@ -194,6 +194,25 @@ This is single-assignment form, reached from the biology rather than bolted on.
 It eliminates aliasing and stale-mutation errors as a category — not reduces
 them, eliminates them, because there is no syntax for overwriting a value.
 
+#### The aperture is exactly one value
+
+This is the invariant everything else rests on, and it was forced by writing
+the code generator rather than designed in advance.
+
+If an instruction that *produces* a value without consuming one — `sense`,
+`unfurl` — simply added to a stack, then a `coil` body would grow the stack
+every turn and the whole "no depth to track" claim would collapse. So such an
+instruction **displaces** the aperture: the previous one is discarded unless it
+was furled first.
+
+The result is that **stack depth is permanently one**. Not "shallow", not
+"usually balanced" — one, checked by the compiler as a single boolean. The
+entire class of stack-depth error is unrepresentable rather than merely
+discouraged, and `coil` bodies are balanced by construction.
+
+The rule it implies is the one a model must learn, and it is exactly one
+sentence: *furl anything you will need after the next `sense` or `unfurl`.*
+
 - **The aperture** is the most recently appended value. Every instruction reads
   it implicitly unless given an explicit source.
 - `furl as=<name>` names the aperture so it can be reached later.
@@ -291,8 +310,29 @@ coil whorls=8
 seal
 ```
 
-`whorls` must be a literal. There is no backward jump and no unbounded
-iteration anywhere in the language.
+`whorls` must be a literal. There is no backward jump in the source language
+and no unbounded iteration anywhere in it.
+
+Three contracts the compiler enforces:
+
+* **`chiral` consumes the aperture** — it lowers to `JUMPI`, which pops the
+  condition. Both arms therefore begin with no aperture.
+* **The arms must agree** on whether they leave one. If one ends holding a
+  value and the other does not, the code after `seal` would be reading
+  whichever arm happened to run, so it is rejected.
+* **A `coil` body must leave the aperture as it found it**, which the single
+  aperture makes easy to state and to check.
+
+Bodies of **8 whorls or fewer are unrolled**; above that a counted loop is
+emitted, with the counter in its own whorl slot. Unrolling keeps the cost exact
+and the code linear in `whorls`; the loop keeps the code small at a little more
+cost per turn. Both are statically bounded, which is the only property that
+matters here.
+
+A whorl furled inside any block is **not visible outside it**. Without that
+rule, reading a whorl that only the untaken arm furled would quietly read zero
+— which is precisely the kind of silent wrong answer the language exists to
+prevent.
 
 ### The consequence, which is the point
 
@@ -555,10 +595,27 @@ the published `blockle-core` from crates.io rather than a path dependency:
   rule enforced at compile time
 - 10 tests passing; golden vectors in `docs/radula-vectors.json`
 
+**The compiler, for the pure-compute subset** — parser, checker, static cost
+and lowering, all verified by executing the emitted bytecode on the published
+`blockle-vm` crate rather than on a model of it:
+
+- `sense height|value|balance`, all arithmetic, `rasp`, `weigh`, `furl`,
+  `unfurl`, `chiral`, `coil`, `emerge`, `retract`, `stop`
+- the single-aperture check, single assignment, lexical whorl scope, the
+  arms-agree rule, the coil-preservation rule, unreachable-code detection, and
+  the `chain.read` tropism requirement for `sense balance`
+- static worst-case cost checked against `mucus max=`. For straight-line code a
+  test asserts the prediction equals the gas the real VM charges **exactly**;
+  with branches it must never under-report, since under-reporting is the only
+  direction that is unsafe
+- 32 tests
+
 **Specified here, not yet written:**
 
-- the parser, the type checker, and the lowering in §10
-- the static mucus accounting and the `mucus max=` build-time check
+- 32-byte values, so `sense caller` and `sense self`
+- the effect instructions: `graze`, `etch`, `exude`, `trail`, `calcify`,
+  `attest` — and with them the operculum, which is currently parsed and
+  checked for presence but not yet enforced at runtime
 - `habituate` / `sensitize` storage layout and their reserved key prefix
 - `aestivate` checkpoint encoding
 

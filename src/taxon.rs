@@ -33,7 +33,7 @@
 use blockle_core::hash::blake2b_256_personal;
 use thiserror::Error;
 
-use crate::wordlist::{EPITHETS, GENERA};
+use crate::wordlist::{EPITHETS, GENERA, WORDLIST_LEN};
 
 /// Personalization for the checksum. Distinct from every other Blockle hash
 /// domain, so a taxon checksum can never be confused with an address or a
@@ -48,7 +48,7 @@ pub const CHECKSUM_BITS: usize = 8;
 pub const STREAM_BITS: usize = HASH_BITS + CHECKSUM_BITS; // 264
 
 /// Bits consumed per word, from the wordlist length.
-pub const BITS_PER_WORD: usize = GENERA.len().trailing_zeros() as usize;
+pub const BITS_PER_WORD: usize = WORDLIST_LEN.trailing_zeros() as usize;
 /// Bits consumed per binomial — a genus and an epithet.
 pub const BITS_PER_BINOMIAL: usize = BITS_PER_WORD * 2;
 /// Binomials in a full encoding.
@@ -77,8 +77,7 @@ pub enum TaxonError {
 /// discovering it at runtime.
 #[allow(clippy::manual_is_multiple_of)] // `%` keeps this usable in const context
 const _: () = {
-    assert!(GENERA.len() == EPITHETS.len());
-    assert!(GENERA.len().is_power_of_two());
+    assert!(WORDLIST_LEN.is_power_of_two());
     assert!(STREAM_BITS % BITS_PER_BINOMIAL == 0);
 };
 

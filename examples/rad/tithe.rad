@@ -1,0 +1,25 @@
+radula 1
+tropism chain.read
+mucus max=400
+
+; One percent of the contract balance, floored at nothing, returned as a
+; u64. Branch-free apart from the guard, so the quoted price is exact.
+
+sense balance
+furl as=purse
+
+unfurl purse
+weigh gt 99
+chiral
+dextral
+    unfurl purse
+    sift 100
+    furl as=tithe
+    emerge tithe
+sinistral
+    unfurl purse
+    scale 0
+    furl as=nothing
+    emerge nothing
+seal
+stop

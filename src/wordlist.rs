@@ -1,25 +1,32 @@
 //! Wordlists for the `binomen` hash encoding — 2048 entries each.
 //!
 //! **Generated, never hand-written.** Source: the GBIF backbone taxonomy,
-//! accepted taxa under class Gastropoda (GBIF usageKey 225), fetched
-//! 2026-12-05. Rebuild with `tools/build-wordlists.py`; the plain-text
-//! originals are in `wordlists/` and their digests are pinned by test.
+//! accepted taxa under class Gastropoda (GBIF usageKey 225). Rebuild with
+//! `tools/build-wordlists.py`; the plain-text originals are in `wordlists/`
+//! and a test asserts this file still matches them.
 //!
 //! A fabricated taxon here would be a permanent, user-visible error, which is
-//! why this file is machine-generated from an authoritative register rather
-//! than typed out.
+//! why this file comes from an authoritative register rather than from memory.
 //!
-//! Selection is deterministic: of all accepted gastropod genera (10,018 after
-//! filtering to plain ASCII of 4-14 characters) the shortest name is taken for
-//! each distinct four-character prefix, giving 4,216 candidates, from which
-//! 2,048 are drawn by even stride so the list keeps its alphabetic spread.
-//! Epithets are selected the same way from 9,317 species epithets.
+//! Selection is deterministic: of all accepted gastropod genera surviving a
+//! filter to plain ASCII of 4-14 characters, the shortest name is kept for
+//! each distinct four-character prefix, and 2048 are drawn by even stride so
+//! the list keeps its alphabetic spread. Epithets are selected the same way
+//! from gastropod species names.
 //!
 //! Invariants, all enforced by test: exactly 2048 entries, sorted, unique, and
 //! unique in the first four characters so a four-letter prefix identifies a
 //! word unambiguously.
 
-pub const GENERA: [&str; 2048] = [
+/// Entries per wordlist.
+///
+/// A `const` so the bit arithmetic in `taxon` stays compile-time, while the
+/// lists themselves are `static`: a `const` array of this size is inlined at
+/// every use site, duplicating 2048 string references each time. A test
+/// asserts the two agree.
+pub const WORDLIST_LEN: usize = 2048;
+
+pub static GENERA: [&str; 2048] = [
     "Aaadonta", "Abavopsis", "Abchasohela", "Abida",
     "Abronica", "Abylea", "Acamptodaphne", "Acavus",
     "Achatina", "Acilia", "Acirsa", "Aclophora",
@@ -534,7 +541,7 @@ pub const GENERA: [&str; 2048] = [
     "Zospeum", "Zuella", "Zygites", "Zyzzyxdonta",
 ];
 
-pub const EPITHETS: [&str; 2048] = [
+pub static EPITHETS: [&str; 2048] = [
     "aardahli", "abbreviata", "aberrans", "abnormis",
     "abrupta", "abscondita", "abylensis", "acanthopterus",
     "accisa", "achates", "acia", "acidalia",

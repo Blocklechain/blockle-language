@@ -16,6 +16,7 @@ readme = "README.md"
 # blake2b implementation, so a taxon checksum is computed exactly as
 # consensus computes every other hash.
 blockle-core = "1.1.8"
+blockle-vm = "1.1.8"
 thiserror = "2"
 
 [dev-dependencies]

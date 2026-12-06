@@ -53,8 +53,19 @@ name = "blockle-radula"
 version = "0.1.0"
 dependencies = [
  "blockle-core",
+ "blockle-vm",
  "hex",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "blockle-vm"
+version = "1.1.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "269f6fc52490065ea4364f7a4d7669ee926dc7223b117d7d058bd4c3b8bb63b9"
+dependencies = [
+ "blake2b_simd",
+ "thiserror 1.0.69",
 ]
 
 [[package]]

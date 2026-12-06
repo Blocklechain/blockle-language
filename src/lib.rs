@@ -128,9 +128,14 @@
 //! described in the spec is not written yet, and this crate does not pretend
 //! otherwise.
 
+pub mod ast;
+pub mod compile;
+pub mod parse;
 pub mod taxon;
 pub mod wordlist;
 
+pub use compile::{compile, CompileError, Compiled};
+pub use parse::{parse, ParseError};
 pub use taxon::{Binomen, Chirality, Nickname, TaxonError};
 
 #[cfg(test)]
@@ -156,7 +161,8 @@ mod tests {
     #[test]
     fn wordlists_hold_their_invariants() {
         for list in [&wordlist::GENERA[..], &wordlist::EPITHETS[..]] {
-            assert_eq!(list.len(), 2048);
+            // The bit arithmetic trusts WORDLIST_LEN; the lists must match it.
+            assert_eq!(list.len(), wordlist::WORDLIST_LEN);
             assert!(list.len().is_power_of_two());
 
             let mut sorted = list.to_vec();
