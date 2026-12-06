@@ -1065,3 +1065,81 @@ is a good trade, because nothing needs a backward pass and the forward path
 runs on integers. For millions of parameters it is hopeless, and nothing here
 should be read otherwise.
 
+---
+
+## 17. Five hundred million parameters, and where they go
+
+An agent here can carry five hundred million parameters, or five billion. They
+go where the gastropod keeps them.
+
+### The arithmetic that forces the answer
+
+Learning 500M parameters by perturbation is not hard, it is impossible. The
+sample requirement for SPSA-style estimation scales roughly with the parameter
+count, so a single gradient step would need on the order of 500 million forward
+passes. No engineering moves that.
+
+### The biology that supplies it
+
+*Aplysia*'s nervous system is **innate**. Its roughly 20,000 neurons were wired
+by evolution, not by experience; learning supplies gains on top of a structure
+the animal never had to discover. It does not grow a visual cortex over its
+lifetime and does not need to.
+
+So: frozen substrate, thin learned layer. That is linear probing, low-rank
+adaptation, and feature extraction with a logistic head — the established
+answer — and it is also what the animal does.
+
+### Kleptoplasty, where the lease does real work
+
+Sacoglossan sea slugs such as *Elysia chlorotica* ingest algae and keep the
+chloroplasts working. Nudibranchs store stolen nematocysts in cnidosacs and
+fire them as their own.
+
+**A stolen organelle is not replicated.** It degrades and must be re-acquired —
+which is precisely the contract for a frozen external model whose version moves
+under you, whose calibration drifts, and which can be withdrawn. A `Faculty` is
+therefore held on a `Lease` that expires, counted in **observations rather than
+seconds**, because a deterministic agent cannot read a clock and an expiry
+should be attestable. An expired faculty contributes exactly nothing until
+revalidated, which a test asserts; belief falls back to the prior.
+
+The store is a `Cnidosac`, named for the organ that holds faculties which are
+used but not grown.
+
+### Calibration is the work the big model did not do
+
+Large pretrained models are reliably miscalibrated. Post-hoc recalibration is
+the standard remedy, and §15's shell is exactly that — so each borrowed faculty
+gets its own monotone fit, and the agent learns one gain on top.
+
+Measured: a big model that is strong but far too extreme, beside a small one
+that is weak but honestly scaled.
+
+| | score | MCB | DSC |
+|---|---|---|---|
+| raw combination | 0.8813 | 0.3222 | 0.1338 |
+| recalibrated, gains learned | **0.5581** | **0.0025** | 0.1374 |
+
+Miscalibration fell by a factor of 128 while **discrimination was preserved** —
+the correct signature, since a monotone recalibration must fix the numbers
+without destroying the ordering. The learned gains came out at 0.613 and 0.468:
+two numbers.
+
+### The ratio is the architecture
+
+| | |
+|---|---|
+| frozen parameters | 610,000,000 |
+| learned parameters | 58 |
+| ratio | 10,517,241× |
+
+One gain per faculty, plus one rate per whorl of each fitted shell. That is
+everything the agent learns, and it is why a half-billion-parameter agent costs
+nothing to train.
+
+The honest reading: this does not make RADULA a system that *trains* large
+models. It makes it one that **borrows** them, repairs their calibration, learns
+how much to trust each, and keeps an auditable record of how well that trust
+was placed.
+

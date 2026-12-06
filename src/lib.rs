@@ -130,6 +130,7 @@
 
 pub mod ast;
 pub mod infer;
+pub mod ingest;
 pub mod parse;
 pub mod score;
 pub mod shell;
