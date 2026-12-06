@@ -129,17 +129,29 @@
 //! otherwise.
 
 pub mod ast;
-pub mod compile;
 pub mod infer;
 pub mod parse;
+pub mod score;
+
+/// Lowering to Blockle VM bytecode — one optional backend, not the point.
+#[cfg(feature = "blockle")]
+pub mod compile;
+/// Spoken taxonomic names for 32-byte hashes, and hash-seeded initialisation.
+#[cfg(feature = "blockle")]
+pub mod seed;
+#[cfg(feature = "blockle")]
 pub mod taxon;
+#[cfg(feature = "blockle")]
 pub mod wordlist;
 
-pub use compile::{compile, CompileError, Compiled};
 pub use parse::{parse, ParseError};
+
+#[cfg(feature = "blockle")]
+pub use compile::{compile, CompileError, Compiled};
+#[cfg(feature = "blockle")]
 pub use taxon::{Binomen, Chirality, Nickname, TaxonError};
 
-#[cfg(test)]
+#[cfg(all(test, feature = "blockle"))]
 mod tests {
     use super::*;
     use blockle_core::hash::blake2b_256_personal;

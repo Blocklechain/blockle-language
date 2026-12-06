@@ -6,18 +6,33 @@ rust-version = "1.75"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Blocklechain/blockle-language"
 homepage = "https://blockle.org"
-description = "RADULA — an assembly language whose intended author is a model. Agents as gastropods, on Blockle."
-keywords = ["blockchain", "compiler", "agents", "assembly", "post-quantum"]
-categories = ["compilers", "cryptography::cryptocurrencies"]
+description = "RADULA — an agent-only language for authoring calibrated models, in which an improper scoring rule is a type error."
+keywords = ["calibration", "forecasting", "compiler", "agents", "bayesian"]
+categories = ["compilers", "science", "mathematics"]
 readme = "README.md"
 
 [dependencies]
-# Built on top of Blockle: the published chain crate supplies the one
-# blake2b implementation, so a taxon checksum is computed exactly as
-# consensus computes every other hash.
-blockle-core = "1.1.8"
-blockle-vm = "1.1.8"
 thiserror = "2"
+
+# Blockle is optional and off by default. The language does not need a chain;
+# with this feature a Blockle hash can seed deterministic initialisation and
+# 32-byte hashes gain a spoken taxonomic name, which is reuse where it happens
+# to be useful rather than a dependency.
+blockle-core = { version = "1.1.8", optional = true }
+blockle-vm = { version = "1.1.8", optional = true }
+
+[features]
+default = []
+blockle = ["blockle-core", "blockle-vm"]
 
 [dev-dependencies]
 hex = "0.4"
+
+# These two demonstrate the optional Blockle backend, so they only build with it.
+[[example]]
+name = "price"
+required-features = ["blockle"]
+
+[[example]]
+name = "vectors"
+required-features = ["blockle"]

@@ -1,3 +1,4 @@
+#![cfg(feature = "blockle")]
 //! RADULA source → Blockle VM bytecode → executed on the real VM.
 //!
 //! The point of this file is that nothing here is simulated. `blockle-vm` is

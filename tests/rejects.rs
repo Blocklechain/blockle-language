@@ -1,3 +1,4 @@
+#![cfg(feature = "blockle")]
 //! What the compiler refuses, and why each refusal matters.
 //!
 //! For an agent-only language the error surface is the interface: a model
