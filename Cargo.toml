@@ -1,0 +1,22 @@
+[package]
+name = "blockle-radula"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Blocklechain/blockle-language"
+homepage = "https://blockle.org"
+description = "RADULA — an assembly language whose intended author is a model. Agents as gastropods, on Blockle."
+keywords = ["blockchain", "compiler", "agents", "assembly", "post-quantum"]
+categories = ["compilers", "cryptography::cryptocurrencies"]
+readme = "README.md"
+
+[dependencies]
+# Built on top of Blockle: the published chain crate supplies the one
+# blake2b implementation, so a taxon checksum is computed exactly as
+# consensus computes every other hash.
+blockle-core = "1.1.8"
+thiserror = "2"
+
+[dev-dependencies]
+hex = "0.4"

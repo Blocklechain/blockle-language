@@ -1,0 +1,30 @@
+{
+  "encoding": "binomen-v1",
+  "wordlist": "gbif-gastropoda-2048",
+  "vectors": [
+    {
+      "label": "mainnet genesis",
+      "hash": "069209f0e9e7cb0188975b2bfa0dfa1f7b0a76c0c3ac1da6e091afd263954b4e",
+      "nickname": "Alamirifica manchurica, dextral, 15 whorls",
+      "binomen": "Alamirifica manchurica · Knightella setidens · Kolevia labronica · Bradybaena troglobia · Chicoreus schwanitschi · Krolmusium deynzeri · Parmella deblainvillei · Adinus janira · Biconitoma crystalis · Burchia grahamensis · Calkota rubida · Chuniscala subrufa"
+    },
+    {
+      "label": "testnet genesis",
+      "hash": "08af871c08de67f7058e1cc278e5a85c4b103dadaa612d99d504397e31dda923",
+      "nickname": "Altotomaria kermatoides, dextral, 8 whorls",
+      "binomen": "Altotomaria kermatoides · Rixa asianus · Tingitana wollumbi · Auris redferni · Ramsdenia rileyi · Homalopoma placida · Pasitheola blacki · Phrygica euboicum · Cilgia sarcina · Doris iontha · Tergipes undatum · Novastoa jonasii"
+    },
+    {
+      "label": "all zero",
+      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "nickname": "Aaadonta aardahli, sinistral, 8 whorls",
+      "binomen": "Aaadonta aardahli · Aaadonta aardahli · Aaadonta aardahli · Aaadonta aardahli · Aaadonta aardahli · Aaadonta aardahli · Aaadonta aardahli · Aaadonta aardahli · Aaadonta aardahli · Aaadonta aardahli · Aaadonta aardahli · Aaadonta alexhuberti"
+    },
+    {
+      "label": "all ones",
+      "hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "nickname": "Zyzzyxdonta zyvionteki, sinistral, 11 whorls",
+      "binomen": "Zyzzyxdonta zyvionteki · Zyzzyxdonta zyvionteki · Zyzzyxdonta zyvionteki · Zyzzyxdonta zyvionteki · Zyzzyxdonta zyvionteki · Zyzzyxdonta zyvionteki · Zyzzyxdonta zyvionteki · Zyzzyxdonta zyvionteki · Zyzzyxdonta zyvionteki · Zyzzyxdonta zyvionteki · Zyzzyxdonta zyvionteki · Zyzzyxdonta tridens"
+    }
+  ]
+}

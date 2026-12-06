@@ -1,0 +1,5 @@
+/target
+**/*.rs.bk
+# raw GBIF pages fetched by tools/fetch-gbif.sh — the selected lists in
+# wordlists/ are the committed artefact, not the upstream dumps
+/gbif
