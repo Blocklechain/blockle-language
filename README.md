@@ -104,6 +104,46 @@ terminator, `sense balance` without `tropism chain.read`, and a program whose
 worst case exceeds its declared `mucus max=`. Errors carry line numbers,
 because a model fixing its own output needs to be told where.
 
+## Belief: the shell as a posterior
+
+The shell is not a metaphor for accumulated belief — it is the same structure.
+
+The VM has 64-bit integers and no floating point, so multiplying probabilities
+is hopeless: a hundred updates of 0.5 underflows any fixed point. But in
+**log-odds space Bayes' rule is addition**:
+
+```text
+posterior = prior + Σ log-likelihood-ratios
+```
+
+So **a Bayesian update is `accrete`** — the ADD the VM already has, for two
+gas. Accretionary shell growth, the RADULA instruction and the inference rule
+are one operation, and that is the only reason calibrated reasoning fits on a
+chain this plain. The architectural rule that follows: *never leave log-odds
+space on chain.* Probability is a boundary format; bits are the working one.
+
+Measured on the real VM — prior of one in ten, then a likelihood ratio of 10,
+then of 3, then one contrary bit:
+
+```sh
+$ cargo run --example price --release -- examples/rad/forecast.rad
+  bytecode           64 bytes
+  worst-case mucus   29
+```
+
+p = 0.625, agreeing exactly with the host-side fixed-point implementation.
+
+**Habituation is the correction for correlated evidence.** Ten reports of one
+rumour are not ten observations, and double-counting them is the classic way an
+aggregator becomes confidently wrong. *Aplysia* answers a repeated stimulus
+with a progressively smaller response — the same operation, not an analogy.
+
+**Cromwell's rule is structural.** Belief clamps at ±40 bits, so no finite
+evidence yields probability 0 or 1. A forecaster that reaches certainty can
+never be moved again and scores infinitely badly when wrong. Both `brier` and
+`log_score` are proper scoring rules, so there is no score to be gained by
+shading a forecast.
+
 ## Hashes that speak biology
 
 The `binomen` encoding — a 32-byte hash spoken as gastropod taxonomy, which is
@@ -162,6 +202,22 @@ the effect instructions `graze`, `etch`, `exude`, `trail`, `calcify`, `attest`,
 and with them runtime enforcement of the operculum, which is currently parsed
 and checked for presence only. The *Aplysia* layer — `habituate`, `sensitize`,
 `aestivate` — is specified in §7 and needs the storage layer first.
+
+## What this does not do
+
+**A language cannot give better reasoning than anything else in the world.**
+Reasoning lives in the models and the evidence, not the notation. What is
+genuinely under-served, and achievable here: *nobody has verifiable reasoning
+track records.* A model behind an API cannot prove what it predicted last year;
+a forecaster whose beliefs accrete on chain has a falsifiable history.
+
+**Nobody has correct probabilities on stocks.** The achievable target is
+*calibrated and honestly scored* — state a probability, record it before the
+event, score it properly afterwards, discount correlated evidence. That is a
+real instrument and a different one from what the phrase suggests. Nothing here
+is investment advice.
+
+See §13 of the spec.
 
 ## License
 

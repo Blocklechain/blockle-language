@@ -1,0 +1,19 @@
+radula 1
+mucus max=300
+
+; A belief, accreted.
+;
+; Log-odds in bits, Q32.32 signed. In this space Bayes' rule is addition, so
+; `accrete` IS a Bayesian update and `erode` is a contrary one. Each costs the
+; two gas an ADD costs. Nothing is multiplied, nothing is renormalised, and
+; nothing can underflow — which is the only reason calibrated inference fits on
+; a 64-bit integer machine at all.
+;
+; The prior arrives as the call value, because a prior comes from outside.
+
+sense value               ; prior, in bits of odds
+accrete 14267572527       ; +3.3219 bits — a likelihood ratio of 10
+accrete 6807362106        ; +1.5850 bits — a likelihood ratio of 3
+erode   4294967296        ; -1.0000 bit  — one contrary doubling
+furl as=posterior
+emerge posterior

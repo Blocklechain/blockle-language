@@ -189,3 +189,44 @@ fn every_branch_target_is_a_valid_jumpdest() {
         assert!(r.unwrap().gas_used <= c.worst_case_mucus);
     }
 }
+
+/// The whole thesis in one test: a Bayesian update executed on the real VM,
+/// agreeing exactly with the host-side fixed-point implementation.
+///
+/// Prior of one in ten, then a likelihood ratio of 10, then one of 3, then a
+/// single contrary bit. Every step is an integer add on chain.
+#[test]
+fn a_bayesian_update_runs_on_chain_and_matches_the_host() {
+    use blockle_radula::infer::{bits_from_ratio, prob_from_bits, update, ONE};
+
+    let src = std::fs::read_to_string("examples/rad/forecast.rad").expect("example must exist");
+    let c = compile(&src).expect("must compile");
+
+    let prior = bits_from_ratio(1, 10);
+    let want = update(update(update(prior, 14_267_572_527), 6_807_362_106), -ONE);
+
+    // The prior is signed; the VM carries it as the u64 bit pattern.
+    let ctx = Context {
+        caller: [0u8; 32],
+        contract: [0u8; 32],
+        value: prior as u64,
+        height: 1,
+    };
+    let mut host = TestHost { balance: 0, logs: vec![] };
+    let r = execute(&c.code, &[], &ctx, &mut host, 100_000).expect("must not trap");
+
+    let got = match &r.outcome {
+        Outcome::Return(d) => i64::from_le_bytes(d[..8].try_into().unwrap()),
+        other => panic!("expected a return, got {other:?}"),
+    };
+
+    assert_eq!(got, want, "on-chain posterior must equal the host computation");
+
+    // And it is the right answer: odds (1/9) x 10 x 3 / 2 = 30/18 -> p = 5/8.
+    let p = prob_from_bits(got) as f64 / ONE as f64;
+    assert!((p - 0.625).abs() < 1e-7, "posterior should be 0.625, got {p}");
+
+    // Four updates, and the whole program is this cheap.
+    assert!(c.worst_case_mucus < 60, "cost was {}", c.worst_case_mucus);
+    println!("posterior p = {p:.6} for {} mucus", c.worst_case_mucus);
+}

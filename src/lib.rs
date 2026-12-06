@@ -130,6 +130,7 @@
 
 pub mod ast;
 pub mod compile;
+pub mod infer;
 pub mod parse;
 pub mod taxon;
 pub mod wordlist;

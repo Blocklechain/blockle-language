@@ -349,6 +349,23 @@ across transactions. This is the same trade Bitcoin Script makes, for the same
 reason, and it is a trade — stated here so nobody discovers it as a limitation
 later.
 
+### Bounded per whorl, unbounded over a life
+
+There is an apparent contradiction between "no unbounded loops" and wanting a
+thinker of unbounded magnitude. It dissolves in the biology, which is why the
+biology was worth taking seriously.
+
+A shell grows in **finite increments** and has **no fixed final size**. Each
+whorl is a bounded, priced piece of growth; the animal accretes for as long as
+it lives. RADULA is the same: every step is total and quotable, and the shell
+accretes across transactions without limit through `aestivate`.
+
+So magnitude is unbounded by **unbounded accretion**, not by unbounded
+iteration. That is the stronger arrangement, not a compromise: an agent that
+could loop forever can neither price its next step nor be trusted to stop,
+while an agent that accretes forever can do both and still never finish
+growing.
+
 ---
 
 ## 6. Tropisms and opercula: effects and capabilities
@@ -373,6 +390,34 @@ mucus max=20000
   worst case and **fails the build if the computed cost exceeds the
   declaration.** Declared intent is checked against computed reality rather
   than trusted.
+
+### Decided: opercula are attenuating certificates, not stored tokens
+
+The question was whether a capability is a 32-byte token in storage or a
+signature over the call. Decided on the stated basis — that the purpose is
+agents building and running models — and the use case settles it.
+
+An ensemble forecaster spawns sub-agents: one per hypothesis, per data source,
+per horizon. That is **fan-out delegation**, dozens of narrow grants and
+revocations. A stored capability costs a transaction per grant, which makes the
+pattern unaffordable and therefore makes the pattern not happen. A signed
+certificate delegates offline and free.
+
+So an operculum is a certificate chain rooted in the agent's own ML-DSA-44 key
+— its columella, the axis its whorls wind on. Three rules:
+
+1. **Attenuation only.** A delegation may narrow scope — fewer tropisms, a
+   lower mucus ceiling, a shorter expiry — and may never widen it. Checked by
+   comparing a child's declared scope against its parent's, so authority can
+   only shrink as it travels.
+2. **Expiry is mandatory.** There is no perpetual grant. This is the
+   kleptoplasty rule from §2 arriving where it is load-bearing: a borrowed
+   organelle is not replicated, it degrades, and it must be re-acquired.
+3. **Verification is habituated.** An ML-DSA-44 signature is about 2,420 bytes
+   and verifying a depth-*d* chain is *d* verifications, which is genuinely
+   expensive. It is also *statically quotable*, and `habituate` caches a
+   verified chain by its hash — so a repeated grant is paid for once. The cost
+   is real and stated rather than waved away.
 
 ---
 
@@ -630,3 +675,97 @@ and lowering, all verified by executing the emitted bytecode on the published
    depending on who raised it.
 4. `taste` needs a bounds story that stays a compile error rather than becoming
    a runtime trap.
+
+---
+
+## 12. Belief: the shell as a posterior
+
+The shell is not a metaphor for accumulated belief. It is the same structure.
+
+### In log-odds space, Bayes' rule is addition
+
+The Blockle VM has 64-bit integers and no floating point. Multiplying
+probabilities on it is hopeless: twenty updates of 0.5 is 1e-6, a hundred
+underflows any fixed point, and renormalising costs a division every step.
+
+But in log-odds space:
+
+```text
+posterior = prior + Σ log-likelihood-ratios
+```
+
+No multiplication, no normalisation, no underflow, every update exact. **A
+Bayesian update is `accrete`** — the ADD the VM already has, for two gas. The
+accretionary shell, the RADULA instruction and the inference rule turn out to
+be one operation.
+
+That coincidence is the whole reason calibrated reasoning fits on a chain this
+plain, and it yields an architectural rule: **never leave log-odds space on
+chain.** Evidence accumulates by addition; converting to a probability is a
+boundary operation, done only to report or score a belief.
+
+Evidence is measured in **bits** — log base 2 of the odds ratio, so one bit
+doubles the odds. Representation is Q32.32 signed.
+
+Measured, on the real VM: a prior of one in ten, updated by a likelihood ratio
+of 10, then of 3, then one contrary bit, giving p = 0.625 — **64 bytes of
+bytecode and 29 mucus**, agreeing exactly with the host-side implementation
+(`examples/rad/forecast.rad`).
+
+### Habituation is the correction for correlated evidence
+
+Double-counting correlated evidence is *the* classic way an aggregator becomes
+confidently wrong: ten reports of one rumour are not ten independent
+observations. The correction is to discount repeated evidence before adding it.
+
+*Aplysia* answers a repeated identical stimulus with a progressively smaller
+response. That is not an analogy for the statistical correction — it is the
+same operation, and `discount` implements it.
+
+### Cromwell's rule, structural
+
+Belief is clamped to ±40 bits. No finite quantity of evidence can produce
+probability exactly 0 or 1. A forecaster that reaches certainty can never again
+be moved by evidence, and its surprisal on being wrong is infinite — so the
+clamp is Cromwell's rule made part of the type rather than left to discipline.
+A saturated belief is still movable by contrary evidence, which a test asserts.
+
+### Scoring is proper or it is worthless
+
+Both `brier` and `log_score` are **proper** scoring rules: each is minimised by
+stating your actual belief, so there is no score to be gained by shading a
+forecast toward what is rewarded. They differ in the one way that matters —
+Brier caps the penalty for confident error, surprisal does not — and that is
+why the clamp above exists.
+
+---
+
+## 13. What this does not do
+
+Written down because the gap between what the design delivers and what might be
+hoped from it is the most useful thing in the document.
+
+**A language cannot give better reasoning than anything else in the world.**
+Reasoning quality lives in the models and the evidence, not in the notation.
+What RADULA can do is make reasoning **auditable, priced and composable**, and
+there is a real and under-served claim in that: *nobody has verifiable
+reasoning track records.* A model behind an API cannot prove what it predicted
+last year. A forecaster whose beliefs accrete on chain — timestamped,
+immutable, scored by a proper rule — has a falsifiable history, and that is
+achievable here rather than aspirational. Over time auditability is itself what
+produces calibration, because a record you cannot quietly edit is a record you
+must learn from.
+
+**Nobody has correct probabilities on stocks.** Markets are close enough to
+efficient that "correct" is the wrong target, and a system claiming it would be
+mis-sold. The achievable target is *calibrated* and *honestly scored*: state a
+probability, record it before the event, score it by a proper rule afterwards,
+and discount correlated evidence so the aggregate does not drift into
+confidence it has not earned. That is a real instrument, and it is a different
+instrument from the one the phrase suggests. Nothing here constitutes
+investment advice.
+
+**The substrate is general-purpose; the judgement is not supplied.** Log-odds
+accretion applies equally to an election, a protocol upgrade, a weather
+outcome, or an equity. What the chain contributes is the ledger of what was
+believed, when, at what cost, and how it scored — not the belief itself.
