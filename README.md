@@ -180,6 +180,76 @@ terminator, `sense balance` without `tropism chain.read`, and a program whose
 worst case exceeds its declared `mucus max=`. Errors carry line numbers,
 because a model fixing its own output needs to be told where.
 
+## Calibration: why it is worthless on its own
+
+**A forecaster that always states the base rate is perfectly calibrated.** When
+it says 30% it happens 30% of the time, because it says 30% every time. It is
+also useless, and no calibration metric alone can tell you so.
+
+So a score has to be split. Fit a monotone recalibration, then:
+
+```text
+MCB = S(forecasts) - S(recalibrated)     miscalibration, >= 0
+DSC = S(base rate) - S(recalibrated)     discrimination,  >= 0
+UNC = S(base rate)                       the problem's own difficulty
+
+S(forecasts) = MCB - DSC + UNC           exactly
+```
+
+```sh
+$ cargo run --example calibration --release
+forecaster          Brier      MCB      DSC      UNC  sharpness
+--------------------------------------------------------------
+honest             0.1833   0.0000   0.0667   0.2500     0.0667
+base rate          0.2500   0.0000   0.0000   0.2500     0.0000
+squashed           0.2625   0.0792   0.0667   0.2500     0.0167
+overconfident      0.3625   0.1225   0.0100   0.2500     0.2025
+```
+
+Row two has the **best calibration in the table** and zero discrimination.
+Row three is badly calibrated and has *exactly the same* discrimination as the
+honest forecaster — correct, because halving every probability is a monotone
+distortion and monotone distortions preserve all discrimination. Recalibration
+recovers it completely.
+
+### Why this one is called the shell
+
+The name is earned, not applied. A gastropod shell grows by accretion and
+**cannot shrink** — whorl radius along the spiral is monotone non-decreasing,
+and that is the shell's defining structural property.
+
+The principled recalibration of a forecaster is **isotonic regression**: the
+best-fitting *non-decreasing* map from stated probability to observed
+frequency. Its algorithm, pool-adjacent-violators, walks the forecasts in order
+and merges any adjacent pair whose rates run backwards. A forecast map may no
+more invert order than a shell may narrow as it turns, and where the data says
+otherwise, adjacent segments are pooled until monotonicity is restored.
+
+Same constraint, same remedy. The blocks of the fit are its whorls — and when a
+forecaster's ordering is entirely inverted they pool into a single whorl, which
+is the shell concluding there is no usable ordering at all.
+
+One more thing follows from that, not decoration either: **one fit serves every
+proper rule.** Pool-adjacent-violators is simultaneously optimal for all binary
+proper scoring rules, not just squared error ([Brümmer & du
+Preez](https://arxiv.org/pdf/1304.2331)), so the shell is fitted once and the
+decomposition is available for log score, Brier and spherical alike. A test
+checks that one fit beats the alternatives under more than one rule.
+
+### Two hazards, both tested rather than commented
+
+A whorl in which every outcome went the same way recalibrates to **exactly 0 or
+1** — certainty, on the evidence of a finite sample. Under the log score one
+later surprise then costs an unbounded amount, so `apply_with_prior` adds
+Laplace pseudo-counts and a test asserts the raw version really does reach
+certainty. Cromwell's rule again, where it does real work.
+
+And smoothing moves off the optimum, so it can make `MCB` very slightly
+negative. `decompose` therefore uses the **raw** fit, keeping both components
+exactly non-negative, and leaves the production trade to the caller. In sample
+that is safe even for unbounded rules: a pure whorl is pure *in the data being
+scored*, so the fit is never contradicted by its own sample.
+
 ## Belief: the shell as a posterior
 
 The shell is not a metaphor for accumulated belief — it is the same structure.

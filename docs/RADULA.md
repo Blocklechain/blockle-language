@@ -873,3 +873,104 @@ A proper objective is necessary and not sufficient — it does not prove a model
 converged. `reliability` buckets forecasts against outcomes, and a calibrated
 forecaster has stated close to observed in every populated bucket. That is the
 thing to look at, rather than the loss curve.
+
+---
+
+## 15. Calibration, and why it is worthless alone
+
+A forecaster that always states the base rate is **perfectly calibrated**. When
+it says 30% it happens 30% of the time, because it says 30% every time. It is
+also useless, and no calibration metric on its own can tell you so.
+
+So a score must be separated into *miscalibration* and *discrimination*:
+
+```text
+MCB = S(forecasts) - S(recalibrated)     >= 0
+DSC = S(base rate) - S(recalibrated)     >= 0
+UNC = S(base rate)
+
+S(forecasts) = MCB - DSC + UNC           exactly
+```
+
+Both components are non-negative because the identity map and the constant map
+are themselves monotone, so neither can beat the optimal monotone fit. The
+identity is exact by construction, which makes it testable rather than merely
+plausible. This is the CORP decomposition of Dimitriadis, Gneiting and Jordan;
+it replaces fixed binning, whose answer depends on the bins.
+
+Measured, on four deliberate forecasters:
+
+| forecaster | Brier | MCB | DSC | UNC | sharpness |
+|---|---|---|---|---|---|
+| honest | 0.1833 | 0.0000 | 0.0667 | 0.2500 | 0.0667 |
+| **base rate** | 0.2500 | **0.0000** | **0.0000** | 0.2500 | 0.0000 |
+| squashed | 0.2625 | 0.0792 | 0.0667 | 0.2500 | 0.0167 |
+| overconfident | 0.3625 | 0.1225 | 0.0100 | 0.2500 | 0.2025 |
+
+The base-rate row has the best calibration in the table and no value. The
+squashed row has *exactly the same* discrimination as the honest one, which is
+correct: halving every probability is a monotone distortion, monotone
+distortions preserve all discrimination, and the shell recovers it completely.
+
+### Why the shell, earned rather than applied
+
+A gastropod shell grows by accretion and **cannot shrink**. Whorl radius along
+the spiral is monotone non-decreasing, and that constraint is the shell's
+defining structural property.
+
+The principled recalibration of a forecaster is **isotonic regression** — the
+best-fitting *non-decreasing* map from stated probability to observed
+frequency. Its algorithm, pool-adjacent-violators, walks the forecasts in order
+and merges any adjacent pair whose rates run backwards. A forecast map may no
+more invert order than a shell may narrow as it turns; where the data says
+otherwise, adjacent segments are pooled until monotonicity is restored.
+
+Same constraint, same remedy. The blocks of the fit are its whorls, and a
+forecaster whose ordering is entirely inverted pools into a **single whorl** —
+the shell concluding there is no usable ordering at all, which a test asserts.
+
+And one fit serves every proper rule: pool-adjacent-violators is
+simultaneously optimal for all binary proper scoring rules, not only squared
+error (Brümmer & du Preez, arXiv:1304.2331).
+
+### The logarithmic spiral is log-odds accrual
+
+Not decoration either. A gastropod shell is a logarithmic — equiangular —
+spiral, which is to say `log(radius)` is **linear in angle**: each whorl is a
+constant multiple of the last.
+
+Evidence accruing at a constant rate per observation is linear in log-odds. So
+a forecaster taking in steady evidence traces exactly the curve the shell
+takes, and §12's "Bayes' rule is addition" is the same statement as "the shell
+is equiangular". Two descriptions of one geometry, which is the reason the
+clade was worth taking literally rather than as a coat of paint.
+
+### Which proper rule, by radula type
+
+The agent classes of §2 pick the scoring rule, because they describe how often
+and how consequentially an agent acts.
+
+* **Toxoglossate** — a cone snail, radula reduced to one venom harpoon, one
+  irreversible act. Score it by the **log score**: a single confident error
+  must be priced without limit, because there is no second shot to average
+  against.
+* **Docoglossate** — a limpet, many cheap scrapes. Score it by **Brier**:
+  bounded, so no single call dominates a long record, which is the right
+  treatment when the record is what matters.
+
+### Two hazards, tested rather than commented
+
+A whorl in which every outcome went one way recalibrates to **exactly 0 or 1**.
+That is certainty on the evidence of a finite sample, and under the log score
+one later surprise then costs an unbounded amount — so `apply_with_prior` adds
+Laplace pseudo-counts, and a test asserts the raw version really does reach
+certainty rather than leaving it as a warning in a comment. Cromwell's rule
+again, arriving where it does real work.
+
+Smoothing moves off the optimum and can make `MCB` very slightly negative, so
+`decompose` uses the **raw** fit and keeps both components exactly
+non-negative, leaving the production trade to the caller. In sample that is
+safe even for unbounded rules: a pure whorl is pure *in the data being scored*,
+so the fit is never contradicted by its own sample. Out of sample it genuinely
+can be, which is precisely where the prior belongs.
+

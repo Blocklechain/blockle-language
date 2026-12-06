@@ -132,6 +132,7 @@ pub mod ast;
 pub mod infer;
 pub mod parse;
 pub mod score;
+pub mod shell;
 
 /// Lowering to Blockle VM bytecode — one optional backend, not the point.
 #[cfg(feature = "blockle")]
