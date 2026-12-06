@@ -1143,3 +1143,108 @@ models. It makes it one that **borrows** them, repairs their calibration, learns
 how much to trust each, and keeps an auditable record of how well that trust
 was placed.
 
+---
+
+## 18. A colony of snails
+
+### Why a colony and not a bigger snail
+
+Gastropods never reached a million neurons; they stop in the tens of thousands.
+The phylum did scale — into cephalopods. *Octopus vulgaris* carries around five
+hundred million neurons with roughly two thirds of them **in the arms**, where
+local ganglia run motor programs semi-autonomously while the central brain
+issues goals rather than joint angles.
+
+Molluscan scaling was therefore **architectural, not quantitative**. It did not
+build a bigger snail; it distributed. A colony follows that: many members, each
+sensing and believing locally, their **beliefs** pooled rather than their
+parameters merged.
+
+### Many shells, never one shell
+
+The structural point, and it took noticing. **Each snail carries its own
+shell.** Two shells cannot be averaged into one — each records the growth
+history of one animal.
+
+That is exactly right statistically. A member's shell is its personal
+recalibration, fitted from its own outcomes. One shell fitted across members
+with *opposing* biases averages them and corrects neither: one member's
+overconfidence cancels another's timidity in the fit, and both survive into the
+forecasts. So aggregation happens at the level of belief and never at the level
+of the record.
+
+Measured, with one far-too-extreme member beside one far-too-timid one:
+
+| | log score |
+|---|---|
+| separate shells | **0.5596** |
+| one pooled shell | 0.5664 |
+
+### Extremising and correlation discounting are one parameter
+
+This is where two corrections the earlier sections treated separately turn out
+to be the same thing. Write each member's contribution as the evidence it adds
+to the shared prior, `eᵢ = logit(pᵢ) − prior`. Then:
+
+* **independent** members: the posterior adds every contribution,
+  `prior + Σ eᵢ`;
+* **fully redundant** members: the shared evidence is counted once,
+  `prior + mean(eᵢ)`.
+
+One formula covers both:
+
+```text
+z = prior + N_eff · mean(eᵢ)
+N_eff = N / (1 + (N − 1)·ρ)
+```
+
+`ρ = 0` gives addition, `ρ = 1` gives averaging. `N_eff` is the **effective
+sample size** for correlated observations — the design-effect formula, not an
+invention — so the extremisation factor *is* the effective number of
+independent members, and `ρ` is estimated from the members' own disagreement.
+
+The gastropod reading is direct: redundancy is **two snails grazing the same
+patch**. They report the same food, and counting both as independent evidence
+is how a colony talks itself into confidence it has not earned.
+
+### Averaging probabilities is underconfident — measured
+
+Linear averaging of probabilities is systematically timid, because it discards
+the distinction between what members share and what each adds (Satopää and
+colleagues; Baron, Mellers, Tetlock and Ungar on extremising). Three members
+with three independent cues:
+
+| | log score | MCB | DSC |
+|---|---|---|---|
+| extremised log-odds pool | **0.6024** | **0.0067** | 0.0974 |
+| naive probability average | 0.6397 | 0.0442 | 0.0976 |
+
+Note which column moved. Discrimination is **identical** — averaging keeps all
+the information and gets the numbers wrong, which is precisely the signature of
+underconfidence rather than of ignorance. With two or more nats of evidence in
+hand, the naive average still states under 0.85.
+
+And ignoring redundancy costs the same way in the other direction: on three
+members sharing one cue, respecting `ρ` scored 0.6041 against 0.7834 for
+treating them as independent.
+
+### The ceiling, which governs how a colony scales
+
+`N_eff → 1/ρ` as `N` grows. Redundancy caps a colony however many members join.
+
+| members | ρ=0 | ρ=0.01 | ρ=0.1 | ρ=0.3 | ρ=0.5 | ρ=0.9 |
+|---|---|---|---|---|---|---|
+| 10 | 10.0 | 9.2 | 5.3 | 2.7 | 1.8 | 1.1 |
+| 200 | 200.0 | 66.9 | 9.6 | 3.3 | 2.0 | 1.1 |
+| 1,000 | 1000.0 | 91.0 | 9.9 | 3.3 | 2.0 | 1.1 |
+| 100,000 | 100000.0 | 99.9 | 10.0 | 3.3 | 2.0 | 1.1 |
+
+**Two hundred members at ρ = 0.5 are worth two. A hundred thousand are still
+worth two.** Scaling a colony is a question of diversity and not of headcount —
+which is the most practically useful result in this document, and it applies to
+any multi-agent system whose members share a context.
+
+Trust is learned per member by the exact gradient, a member's weight being a
+channel gain: against an informative member and a pure-noise one, the weights
+came out 1.062 and 0.104.
+

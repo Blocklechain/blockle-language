@@ -129,6 +129,7 @@
 //! otherwise.
 
 pub mod ast;
+pub mod colony;
 pub mod infer;
 pub mod ingest;
 pub mod parse;
